@@ -9,7 +9,7 @@ Call the Skill tool twice, for "grilling" and "domain-modeling". They own the co
 ## Each round
 
 1. **Compute the round** as grilling says. Number questions across the session: a Q number always names the same question. Carry forward every settled decision, in the user's wording where it changed the recommendation.
-2. **Write `round.json`**, not page HTML. Start the session in a fresh `grill-<topic>/` folder (add a suffix if it exists) and reuse the folder for later rounds. Follow [round input](ROUND-INPUT.md). Include the context and link, every frontier question and option, and recommendations worded so “yes” accepts them. Leave plain questions text-only. When the user needs a picture to decide, author only that fragment; follow [visuals](VISUALS.md) for diffs, mockups, diagrams, animations, or statecharts.
+2. **Write `round.json`**, not page HTML. Start the session in a fresh `grill-<topic>/` folder (add a suffix if it exists) and reuse the folder for later rounds. Follow [round input](ROUND-INPUT.md). Include the context and link, every frontier question and option, and recommendations worded so “yes” accepts them. Apply [the visual check](VISUALS.md#when-to-add-a-visual) to each question before leaving it text-only. Author only the fragments the check calls for.
 3. **Render** from the repo being grilled:
 
    ```bash

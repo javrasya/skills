@@ -2,15 +2,27 @@
 
 Copy only the picture markup from [`assets/visual-examples.html`](assets/visual-examples.html). The renderer adds the `.visual` wrapper, comparison panes, and option-view wrappers. See [round input](ROUND-INPUT.md) for the slots.
 
+## When to add a visual
+
+Ask what the user must see to decide. Leave the card text-only when a sentence or two settles it without making the user work out the outcome. If the decision turns on a shape, layout, flow, or change, draw it instead of describing it.
+
+**Worked example.** If the user would have to work out which rows group together, which one wins, or what gets counted, show the same small input under each option and mark the groups, winners, or totals that differ. A side-by-side table in `visual.html` is enough.
+
+For example, a library patron places a hold on the same title twice: print at 09:00, ebook at 09:05. The first request in each group wins.
+
+| Group by patron + title | Group by patron + title + format |
+| --- | --- |
+| One group: print wins, ebook is dropped → **1 hold** | Two groups: print and ebook each win → **2 holds** |
+
+## Choose a visual
+
 - Pick the smallest picture that answers the question.
   - something that exists and would change → **Today | Proposed** panes, the same kind of picture on both sides; when it is text (a tree, a snippet, config, a command's output), draw it as a git-style **diff** (`pre.diff`): one `<span>` per line, `.del` on Today's lines that change or go (red), `.add` on the proposal's lines that change or appear (green), unchanged lines plain, and the characters that actually change wrapped in `<del>` / `<ins>`, so they show darker within the line;
   - an order of steps → **flow** rows;
   - who talks to whom, or how data moves → a **diagram** card;
   - how something looks or is used (a screen, a form, a TUI, a dialog) → a **UI mockup** card;
   - how something unfolds over time (timing, ordering, a race, a retry) → an **animation** card;
-  - how something moves between states, and which moves are wrong → a **statechart** card;
-  - a pick between options with nothing to draw → the option cards alone;
-  - a plain judgement call → text only, no picture.
+  - how something moves between states, and which moves are wrong → a **statechart** card.
 
 **UI mockups.** A question about UI gets the UI, before and after: Today's screen in the Today pane, and the proposed screen per option as views. Draw it in the medium it lives in: a terminal frame (`.term`) for a TUI, a plain wireframe (`.ui`) for a web or desktop screen. Use the real labels, rows and keys from today's code; check them against the code before drawing Today, since a wrong Today misleads the whole card. Mark every mockup `data-no-glossary`, so terms inside the screen stay as the screen shows them.
 
@@ -29,7 +41,7 @@ Copy only the picture markup from [`assets/visual-examples.html`](assets/visual-
 
   Save a plate as `terms/<term>.plate.html` beside the term's explainer, and link it from the explainer's picture card ("See the plate →"); it is a page of its own, so the explainer keeps its own picture too. A plate is hand-placed, so it costs far more than a card: make one only for a term central to the grilling, and only when the user wants it. Screenshot it like any new visual and fix every label that touches another.
 
-**Decide per question whether a picture earns its place.** Ask what the user must see to answer it. When a sentence or two settles it, the card has no picture; that is the right answer for many questions. When the question is about a shape, a layout, a flow or a change, draw that shape instead of describing it, using the **smallest view that makes the key point clear**, the way the `show-me` skill does. Use one kind of picture per question, including across its alternative views. Choose it by what the question turns on:
+Use one kind of picture per question, including across its alternative views. Choose it by what the question turns on:
   - logic or an algorithm → **pseudocode**;
   - runtime control flow → a **call tree**;
   - UI structure → a **component tree**, with the state and module boundaries that matter;
