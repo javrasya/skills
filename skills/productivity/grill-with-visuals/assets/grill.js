@@ -80,8 +80,9 @@
       });
     }).then(options, options);
   })();
-  // Answers: pick a choice on each question card and add a note in its box; the floating button copies every
-  // answer as one block for the chat. Drafts survive reloads of the same round and question.
+  // Answers: pick a choice on each question card and add a note in its box. Every change copies all answers as
+  // one block for the chat, and the floating button copies them again. Drafts survive reloads of the same round
+  // and question.
   (function () {
     var cards = Array.prototype.filter.call(document.querySelectorAll('section.q'), function (c) { return c.querySelector('.qline'); });
     if (!cards.length) return;
@@ -124,7 +125,7 @@
       function choose(target) {
         var c = a.choices.find(function (x) { return x.el === target; });
         a.state.choice = a.state.choice === c.value ? null : c.value;  // clicking the chosen one again clears it
-        paint(); save(key, a.state);
+        paint(); save(key, a.state); autocopy();
       }
       function paint() {
         a.choices.forEach(function (c) {
@@ -142,7 +143,7 @@
       note.placeholder = a.choices.length ? 'A reason, a condition, or a different answer…' : 'Your answer…';
       note.value = a.state.note || '';
       function grow() { note.style.height = 'auto'; note.style.height = note.scrollHeight + 2 + 'px'; }
-      note.addEventListener('input', function () { a.state.note = note.value; grow(); paint(); save(key, a.state); });
+      note.addEventListener('input', function () { a.state.note = note.value; grow(); paint(); save(key, a.state); autocopy(); });
       box.appendChild(label); box.appendChild(note);
       card.appendChild(box);
       paint(); requestAnimationFrame(grow);
@@ -159,10 +160,13 @@
       return { text: done.join('\n\n'), done: done.length, missing: missing };
     }
     function fallback(s) {
-      var t = el('textarea'); t.value = s; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-      document.body.appendChild(t); t.select();
+      // Fill the copy event instead of selecting a hidden box, so focus and the caret stay in the note being typed.
+      var filled = false;
+      function fill(e) { if (!e.clipboardData) return; e.clipboardData.setData('text/plain', s); e.preventDefault(); filled = true; }
+      document.addEventListener('copy', fill, true);
       var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      t.remove(); return ok;
+      document.removeEventListener('copy', fill, true);
+      return ok && filled;
     }
     function copy(s) {
       if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s).then(function () { return true; }, function () { return fallback(s); });
@@ -179,12 +183,26 @@
       status.textContent = msg; dock.classList.add('show'); btn.replaceChildren(ok ? CHECK : COPY);
       clearTimeout(timer); timer = setTimeout(function () { dock.classList.remove('show'); btn.replaceChildren(COPY); }, 2600);
     }
+    function copied(b) { return 'Copied ' + b.done + ' of ' + answers.length + (b.missing.length ? ' · ' + b.missing.join(', ') + ' open' : ''); }
+    // The block last put on the clipboard: a change copies only when the block differs from it.
+    var last = null;
+    // Runs inside the click or input handler, so the browser still counts the user's gesture for the write.
+    function autocopy() {
+      var b = block();
+      if (!b.done || b.text === last) return;  // never replace the clipboard with an empty block
+      last = b.text;
+      copy(b.text).then(function (ok) {
+        if (!ok) { if (last === b.text) last = null; return say('Could not copy', false); }
+        say(copied(b), true);
+      });
+    }
     btn.addEventListener('click', function () {
       var b = block();
       if (!b.done) return say('No answers yet', false);
       copy(b.text).then(function (ok) {
         if (!ok) return say('Could not copy', false);
-        say('Copied ' + b.done + ' of ' + answers.length + (b.missing.length ? ' · ' + b.missing.join(', ') + ' open' : ''), true);
+        last = b.text;
+        say(copied(b), true);
       });
     });
     dock.appendChild(status); dock.appendChild(btn);
