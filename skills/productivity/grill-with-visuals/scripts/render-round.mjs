@@ -130,7 +130,7 @@ function render(input) {
     requireThat(/^https?:\/\/[^\s]+$/i.test(href) || /^(?![/\\]{2})[^:\\\s]+$/.test(href), 'contextLink.href must be HTTP(S) or a local path');
     contextHtml += `${contextHtml ? ' ' : ''}<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
   }
-  if (!closed) contextHtml += `${contextHtml ? ' ' : ''}Pick an answer on each card and add anything in its box, then copy them all with the button at the bottom right and paste them in the chat.`;
+  if (!closed) contextHtml += `${contextHtml ? ' ' : ''}Pick an answer on each card and add anything in its box. Every change copies all your answers, so paste them in the chat; the button at the bottom right copies them again.`;
   const chips = [
     [legend.today || today, 'today', 'today'],
     [legend.proposed || proposed, 'new', 'proposed'],
