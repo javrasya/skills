@@ -21,7 +21,14 @@ function workspace(t) {
     },
   };
 }
-const question = { number: 4, title: 'Timeout & retries', body: 'Limit waiting to <5 s?', recommendation: 'Fail fast.' };
+const question = {
+  number: 4, title: 'Timeout & retries', body: 'Limit waiting to <5 s?', recommendation: 'Fail fast.', textOnly: 'One number changes.',
+  cost: { yes: 'Slow <imports> fail.', no: 'Hung calls hold a worker.' }, proof: 'src/run.ts:9 has no timeout.',
+};
+// The same question as a card with options: costs move onto each option.
+const { cost: _cost, proof: _proof, ...choice } = question;
+const queue = { name: 'Queue', detail: 'Keep a buffer.', cost: 'Memory per <request>.', proof: 'src/q.ts:12' };
+const direct = { name: 'Direct', detail: 'Drop the buffer.', cost: 'Bursts fail.', proof: 'rg buffer → 0' };
 
 test('one input produces a local, escaped HTML round and matching chat copy', (t) => {
   const w = workspace(t);
@@ -63,15 +70,18 @@ test('wires each option to its visual and puts the recommendation first', (t) =>
   const w = workspace(t);
   w.put('direct.html', '<pre class="mermaid">flowchart TD\nA --&gt; B</pre>');
   const visual = { today: '<pre>Origin</pre>', views: { A: '<pre>Queue</pre>', B: { file: 'direct.html' } } };
-  const q = { ...question, options: [{ name: 'Queue', detail: 'Keep a buffer.' }, { name: 'Direct', detail: 'Drop the buffer.' }], recommendedOption: 'B', visual };
+  const { textOnly, ...drawn } = choice;
+  const q = { ...drawn, options: [queue, direct], recommendedOption: 'B', visual };
   const r = w.run({ topic: 'Routing', contextLink: { href: 'https://example.org/a?x=1&y=2', label: 'Design' }, round: 1, questions: [q] });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /- A\. Queue — Keep a buffer\.\n- B\. Direct — Drop the buffer\./);
+  assert.ok(r.stdout.includes('- A. Queue — Keep a buffer.  \n  🟡 **Cost:** Memory per \\<request\\>.\n- B. Direct — Drop the buffer.  \n  🟡 **Cost:** Bursts fail.'), r.stdout);
+  assert.doesNotMatch(r.stdout, /Proof/);
   assert.match(r.stdout, /➡️ B — Fail fast\./);
   assert.match(r.stderr, /screenshot if new or changed/);
   const html = w.get('index.html');
   assert.match(html, /href="https:\/\/example\.org\/a\?x=1&amp;y=2"/);
   assert.match(html, /class="opt pick" data-opt="B"/);
+  assert.match(html, /<span class="cost"><b>Cost:<\/b> Memory per &lt;request&gt;\.<\/span><span class="proof"><b>Proof:<\/b> src\/q\.ts:12<\/span>/);
   assert.match(html, /class="pane today".*<pre>Origin<\/pre>/);
   assert.match(html, /data-shown>B<\/span>.*class="view" data-opt="B">.*class="mermaid"[\s\S]*class="view" data-opt="A">/);
   const invalid = w.run({ topic: 'Routing', round: 1, questions: [{ ...q, visual: { views: { A: visual.views.A } } }] });
@@ -93,7 +103,8 @@ test('closes a round with its decisions and review summary but no approval cards
 
 test('keeps full review drafts on the card and treats their contents as text', (t) => {
   const w = workspace(t);
-  const r = w.run({ topic: 'Review', round: 1, questions: [{ ...question, sections: [
+  const { textOnly, ...drawn } = question;
+  const r = w.run({ topic: 'Review', round: 1, questions: [{ ...drawn, sections: [
     { title: 'Reviewer said', text: 'Preserve <script> as text.' },
     { title: 'Our response', text: '**Fixed**\n\nAdded a test.', visual: '<pre class="diff"><span>Patch</span></pre>' },
   ] }] });
@@ -109,4 +120,46 @@ test('links a glossary entry named Null on the round', (t) => {
   const r = w.run({ topic: 'Missing values', round: 1, questions: [{ ...question, title: 'Null' }] });
   assert.equal(r.status, 0, r.stderr);
   assert.match(w.get('index.html'), /href="terms\/null.html" data-gl="null"/);
+});
+
+test('refuses an option without its cost or proof', (t) => {
+  const w = workspace(t);
+  for (const field of ['cost', 'proof']) {
+    const { [field]: _, ...missing } = queue;
+    const r = w.run({ topic: 'Routing', round: 1, questions: [{ ...choice, options: [missing, direct], recommendedOption: 'B' }] });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, new RegExp(`Q4 option A ${field}`));
+  }
+});
+
+test('a card without a picture says why, and the reason is echoed for a second look', (t) => {
+  const w = workspace(t);
+  const { textOnly, ...bare } = question;
+  const missing = w.run({ topic: 'Retries', round: 1, questions: [bare] });
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stderr, /Q4: give a visual, or textOnly/);
+  const both = w.run({ topic: 'Retries', round: 1, questions: [{ ...question, visual: { html: '<pre>x</pre>' } }] });
+  assert.notEqual(both.status, 0);
+  assert.match(both.stderr, /Q4: a card with a picture takes no textOnly/);
+  const ok = w.run({ topic: 'Retries', round: 1, questions: [question] });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stderr, /text-only Q4: One number changes\. — if any option changes a field, a screen/);
+});
+
+test('a yes/no card names the cost of each answer and its proof', (t) => {
+  const w = workspace(t);
+  const r = w.run({ topic: 'Retries', round: 1, questions: [question] });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.stdout.includes('🟡 **Cost if yes:** Slow \\<imports\\> fail.  \n🟡 **Cost if no:** Hung calls hold a worker.\n\n➡️ Yes'), r.stdout);
+  assert.match(w.get('index.html'), /<div class="costs"><p class="cost"><b>Cost if yes:<\/b> Slow &lt;imports&gt; fail\.<\/p><p class="cost"><b>Cost if no:<\/b> Hung calls hold a worker\.<\/p><p class="proof"><b>Proof:<\/b> src\/run\.ts:9 has no timeout\.<\/p><\/div>/);
+  for (const [broken, message] of [
+    [{ ...question, cost: undefined }, /Q4: a yes\/no card needs cost/],
+    [{ ...question, cost: { yes: 'Only one side.' } }, /Q4 cost\.no/],
+    [{ ...question, proof: undefined }, /Q4 proof/],
+    [{ ...question, options: [queue, direct], recommendedOption: 'A' }, /Q4: a card with options puts cost and proof on each option/],
+  ]) {
+    const bad = w.run({ topic: 'Retries', round: 1, questions: [broken] });
+    assert.notEqual(bad.status, 0);
+    assert.match(bad.stderr, message);
+  }
 });

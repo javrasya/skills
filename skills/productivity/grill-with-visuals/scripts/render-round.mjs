@@ -62,15 +62,40 @@ function renderQuestion(q, id, fragment) {
   const keys = options.map((_, i) => letter(i));
   const pick = q.recommendedOption;
   requireThat(keys.length ? keys.includes(pick) : pick === undefined, `${id}: recommendedOption must name an option (omit it for yes/no)`);
+  // A card is drawn unless it says why a sentence settles it: a missing picture is a decision, not a default.
+  const drawn = q.visual !== undefined || (Array.isArray(q.sections) && q.sections.some((section) => section?.visual !== undefined));
+  requireThat(drawn !== (q.textOnly !== undefined), drawn ? `${id}: a card with a picture takes no textOnly` : `${id}: give a visual, or textOnly with why a sentence settles it`);
+  const textOnly = q.textOnly === undefined ? undefined : text(q.textOnly, `${id}.textOnly`);
   const visual = q.visual === undefined ? '' : visualHtml(q.visual, keys, pick, id, fragment);
-  const choices = options.map((option, i) => ({ key: keys[i], name: text(option.name, `${id} option name`), detail: text(option.detail, `${id} option detail`) }));
+  const choices = options.map((option, i) => {
+    const key = keys[i];
+    return {
+      key,
+      name: text(option.name, `${id} option ${key} name`),
+      detail: text(option.detail, `${id} option ${key} detail`),
+      cost: text(option.cost, `${id} option ${key} cost`),
+      proof: text(option.proof, `${id} option ${key} proof (what you opened or ran that shows the fit and cost)`),
+    };
+  });
+  // A yes/no card costs something either way, so it names both costs and what shows them.
+  let ynCosts = [];
+  let ynProof;
+  if (keys.length) {
+    requireThat(q.cost === undefined && q.proof === undefined, `${id}: a card with options puts cost and proof on each option`);
+  } else {
+    requireThat(q.cost && typeof q.cost === 'object' && !Array.isArray(q.cost), `${id}: a yes/no card needs cost: { "yes": …, "no": … }`);
+    ynCosts = ['yes', 'no'].map((side) => ({ label: `Cost if ${side}:`, cost: text(q.cost[side], `${id} cost.${side}`) }));
+    ynProof = text(q.proof, `${id} proof (what you opened or ran that shows both costs)`);
+  }
   const answer = `${pick ?? 'Yes'} — ${rec}`;
-  const chatChoices = choices.map(({ key, name, detail }) => `- ${key}. ${chatText(name, '  ')} — ${chatText(detail, '  ')}`).join('\n');
-  const chat = [`❓ **${id}** - **${chatText(heading)}**: ${chatText(body)}`, chatChoices, `➡️ ${chatText(answer)}`].filter(Boolean).join('\n\n');
-  const opts = choices.length ? `<ul class="opts">\n${choices.map(({ key, name, detail }) => {
+  const chatChoices = choices.map(({ key, name, detail, cost }) => `- ${key}. ${chatText(name, '  ')} — ${chatText(detail, '  ')}  \n  🟡 **Cost:** ${chatText(cost, '  ')}`).join('\n');
+  const chatCosts = ynCosts.map(({ label, cost }) => `🟡 **${label}** ${chatText(cost)}`).join('  \n');
+  const chat = [`❓ **${id}** - **${chatText(heading)}**: ${chatText(body)}`, chatChoices, chatCosts, `➡️ ${chatText(answer)}`].filter(Boolean).join('\n\n');
+  const opts = choices.length ? `<ul class="opts">\n${choices.map(({ key, name, detail, cost, proof }) => {
     const view = q.visual?.views ? ` data-opt="${key}"` : '';
-    return `<li class="opt${key === pick ? ' pick' : ''}"${view}><span class="letter">${key}</span><span><span class="name">${escapeHtml(name)}</span> <span class="cost">— ${lines(detail)}</span></span></li>`;
+    return `<li class="opt${key === pick ? ' pick' : ''}"${view}><span class="letter">${key}</span><span class="say"><span><span class="name">${escapeHtml(name)}</span> <span class="detail">— ${lines(detail)}</span></span><span class="cost"><b>Cost:</b> ${lines(cost)}</span><span class="proof"><b>Proof:</b> ${lines(proof)}</span></span></li>`;
   }).join('\n')}\n</ul>` : '';
+  const costs = ynCosts.length ? `<div class="costs">${ynCosts.map(({ label, cost }) => `<p class="cost"><b>${label}</b> ${lines(cost)}</p>`).join('')}<p class="proof"><b>Proof:</b> ${lines(ynProof)}</p></div>` : '';
   const content = list(q.sections ?? [], `${id}.sections`);
   const sections = content.map((section) => {
     const title = escapeHtml(text(section.title, `${id} section title`));
@@ -83,12 +108,12 @@ function renderQuestion(q, id, fragment) {
   }).join('\n');
   const html = `<section class="q" id="${id.toLowerCase()}">
 <p class="qline">❓ <span class="qnum">${id}</span> - <span class="qtitle">${escapeHtml(heading)}</span>: ${lines(body)}</p>
-${opts}
+${opts}${costs}
 <div class="rec"><span class="arrow">➡️</span><p>${pick ? `<b>${pick}</b> — ${lines(rec)}` : lines(answer)}</p></div>
 ${visual}
 ${sections}
 </section>`;
-  return { html, chat, hasVisual: Boolean(visual) || content.some((section) => section.visual !== undefined) };
+  return { id, html, chat, textOnly, hasVisual: Boolean(visual) || content.some((section) => section.visual !== undefined) };
 }
 
 function render(input) {
@@ -154,6 +179,9 @@ function render(input) {
     : [page, chat.join('\n\n---\n\n'), 'Answer on the page and paste the copied block, or answer here.'].join('\n\n');
   console.log(chatCopy);
   console.error(cards.some((card) => card.hasVisual) ? `Round contains pictures; screenshot if new or changed: ${page}` : 'No screenshots needed for the round (text only).');
+  for (const card of cards.filter((c) => c.textOnly !== undefined)) {
+    console.error(`text-only ${card.id}: ${card.textOnly} — if any option changes a field, a screen, a message, a flow or a file, draw it instead (VISUALS.md#when-to-add-a-visual).`);
+  }
 }
 
 function renderClosingTable({ headers, rows }, closed, chat) {

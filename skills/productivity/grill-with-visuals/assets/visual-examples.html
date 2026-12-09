@@ -40,8 +40,8 @@
     <!-- Every choice grilling listed, one line each, lettered as grilling lettered them, the recommended one .pick.
          Options with their own view carry data-opt matching it; clicking one shows that view. -->
     <ul class="opts">
-      <li class="opt pick" data-opt="A"><span class="letter">A</span><span><span class="name">NAME</span> <span class="cost">— what it means, and what it costs.</span></span></li>
-      <li class="opt" data-opt="B"><span class="letter">B</span><span><span class="name">NAME</span> <span class="cost">— what it means, and what it costs.</span></span></li>
+      <li class="opt pick" data-opt="A"><span class="letter">A</span><span class="say"><span><span class="name">NAME</span> <span class="detail">— how it fits, and what it buys.</span></span><span class="cost"><b>Cost:</b> what it costs to build or keep.</span><span class="proof"><b>Proof:</b> the file:line or command that shows it.</span></span></li>
+      <li class="opt" data-opt="B"><span class="letter">B</span><span class="say"><span><span class="name">NAME</span> <span class="detail">— how it fits, and what it buys.</span></span><span class="cost"><b>Cost:</b> what it costs to build or keep.</span><span class="proof"><b>Proof:</b> the file:line or command that shows it.</span></span></li>
     </ul>
     <!-- The ➡️ recommendation, right after the choices, worded so "yes" accepts it. -->
     <div class="rec"><span class="arrow">➡️</span><p><b>A</b> — THE RECOMMENDED ANSWER, and why.</p></div>
@@ -75,9 +75,9 @@
   <section class="q" id="q3">
     <p class="qline">❓ <span class="qnum">Q3</span> - <span class="qtitle">QUESTION TITLE</span>: WHAT IS BEING CHOSEN.</p>
     <ul class="opts">
-      <li class="opt"><span class="letter">A</span><span><span class="name">NAME</span> <span class="cost">— what it means, and what it costs.</span></span></li>
-      <li class="opt pick"><span class="letter">B</span><span><span class="name">NAME</span> <span class="cost">— what it means, and what it costs.</span></span></li>
-      <li class="opt"><span class="letter">C</span><span><span class="name">NAME</span> <span class="cost">— what it means, and what it costs.</span></span></li>
+      <li class="opt"><span class="letter">A</span><span class="say"><span><span class="name">NAME</span> <span class="detail">— how it fits, and what it buys.</span></span><span class="cost"><b>Cost:</b> what it costs to build or keep.</span><span class="proof"><b>Proof:</b> the file:line or command that shows it.</span></span></li>
+      <li class="opt pick"><span class="letter">B</span><span class="say"><span><span class="name">NAME</span> <span class="detail">— how it fits, and what it buys.</span></span><span class="cost"><b>Cost:</b> what it costs to build or keep.</span><span class="proof"><b>Proof:</b> the file:line or command that shows it.</span></span></li>
+      <li class="opt"><span class="letter">C</span><span class="say"><span><span class="name">NAME</span> <span class="detail">— how it fits, and what it buys.</span></span><span class="cost"><b>Cost:</b> what it costs to build or keep.</span><span class="proof"><b>Proof:</b> the file:line or command that shows it.</span></span></li>
     </ul>
     <div class="rec"><span class="arrow">➡️</span><p><b>B</b>, because REASON.</p></div>
   </section>
@@ -122,8 +122,8 @@ sequenceDiagram
   <section class="q" id="q6">
     <p class="qline">❓ <span class="qnum">Q6</span> - <span class="qtitle">QUESTION TITLE</span>: WHAT ON SCREEN IS IN QUESTION.</p>
     <ul class="opts">
-      <li class="opt pick" data-opt="A"><span class="letter">A</span><span><span class="name">NAME</span> <span class="cost">— what it means, and what it costs.</span></span></li>
-      <li class="opt" data-opt="B"><span class="letter">B</span><span><span class="name">NAME</span> <span class="cost">— what it means, and what it costs.</span></span></li>
+      <li class="opt pick" data-opt="A"><span class="letter">A</span><span class="say"><span><span class="name">NAME</span> <span class="detail">— how it fits, and what it buys.</span></span><span class="cost"><b>Cost:</b> what it costs to build or keep.</span><span class="proof"><b>Proof:</b> the file:line or command that shows it.</span></span></li>
+      <li class="opt" data-opt="B"><span class="letter">B</span><span class="say"><span><span class="name">NAME</span> <span class="detail">— how it fits, and what it buys.</span></span><span class="cost"><b>Cost:</b> what it costs to build or keep.</span><span class="proof"><b>Proof:</b> the file:line or command that shows it.</span></span></li>
     </ul>
     <div class="rec"><span class="arrow">➡️</span><p><b>A</b>, because REASON.</p></div>
     <div class="visual">
@@ -213,8 +213,8 @@ sequenceDiagram
   <section class="q" id="q8">
     <p class="qline">❓ <span class="qnum">Q8</span> - <span class="qtitle">QUESTION TITLE</span>: WHAT BEHAVIOUR IS IN QUESTION.</p>
     <ul class="opts">
-      <li class="opt pick" data-opt="A"><span class="letter">A</span><span><span class="name">NAME</span> <span class="cost">— what it means. Breaks neither rule.</span></span></li>
-      <li class="opt" data-opt="B"><span class="letter">B</span><span><span class="name">NAME</span> <span class="cost">— what it means. Breaks R2.</span></span></li>
+      <li class="opt pick" data-opt="A"><span class="letter">A</span><span class="say"><span><span class="name">NAME</span> <span class="detail">— how it fits. Breaks neither rule.</span></span><span class="cost"><b>Cost:</b> what it costs to build or keep.</span><span class="proof"><b>Proof:</b> the file:line or command that shows it.</span></span></li>
+      <li class="opt" data-opt="B"><span class="letter">B</span><span class="say"><span><span class="name">NAME</span> <span class="detail">— how it fits. Breaks R2.</span></span><span class="cost"><b>Cost:</b> what it costs to build or keep.</span><span class="proof"><b>Proof:</b> the file:line or command that shows it.</span></span></li>
     </ul>
     <div class="rec"><span class="arrow">➡️</span><p><b>A</b>, because it breaks neither rule.</p></div>
     <div class="visual">
