@@ -73,8 +73,8 @@ function renderQuestion(q, id, fragment) {
       key,
       name: text(option.name, `${id} option ${key} name`),
       detail: text(option.detail, `${id} option ${key} detail`),
-      cost: text(option.cost, `${id} option ${key} cost`),
-      proof: text(option.proof, `${id} option ${key} proof (what you opened or ran that shows the fit and cost)`),
+      cost: text(option.cost, `${id} option ${key} cost (the bespoke change it adds to the code's shape, or None: the seam it fits)`),
+      proof: text(option.proof, `${id} option ${key} proof (the code you opened that shows the fit and cost)`),
     };
   });
   // A yes/no card costs something either way, so it names both costs and what shows them.
@@ -85,7 +85,7 @@ function renderQuestion(q, id, fragment) {
   } else {
     requireThat(q.cost && typeof q.cost === 'object' && !Array.isArray(q.cost), `${id}: a yes/no card needs cost: { "yes": …, "no": … }`);
     ynCosts = ['yes', 'no'].map((side) => ({ label: `Cost if ${side}:`, cost: text(q.cost[side], `${id} cost.${side}`) }));
-    ynProof = text(q.proof, `${id} proof (what you opened or ran that shows both costs)`);
+    ynProof = text(q.proof, `${id} proof (the code you opened that shows both costs)`);
   }
   const answer = `${pick ?? 'Yes'} — ${rec}`;
   const chatChoices = choices.map(({ key, name, detail, cost }) => `- ${key}. ${chatText(name, '  ')} — ${chatText(detail, '  ')}  \n  🟡 **Cost:** ${chatText(cost, '  ')}`).join('\n');
