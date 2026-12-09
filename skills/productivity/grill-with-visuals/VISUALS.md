@@ -4,7 +4,15 @@ Copy only the picture markup from [`assets/visual-examples.html`](assets/visual-
 
 ## When to add a visual
 
-Ask what the user must see to decide. Leave the card text-only when a sentence or two settles it without making the user work out the outcome. If the decision turns on a shape, layout, flow, or change, draw it instead of describing it.
+**Draw by default.** A card is text-only only when its `textOnly` reason holds up: the answer changes no shape the user would look at, such as a name, a threshold, or a yes/no policy whose consequences fit in one sentence.
+
+Draw the card when any option:
+- adds, removes, or changes a field, type, payload, file, config key, or command → a **diff** of it, Today | Proposed;
+- changes what a screen, alert, error, or log line says or shows → a **UI mockup** with the real text, per option;
+- changes an order of steps, who calls whom, or when something happens → **flow**, **diagram**, or **animation**;
+- changes which states something can reach → a **statechart**.
+
+**Prose that quotes UI strings, spells out a type like `"timeout" | "error:<status>"`, or walks through steps is a picture written as a sentence. Draw it.** For example, a question asking what an API response carries when a check fails, and what the UI then says, needs two pictures. The first is a diff of the response type for each option. The second is the alert as each option renders it. Do not put a paragraph of quoted strings in an option's `detail`.
 
 **Worked example.** If the user would have to work out which rows group together, which one wins, or what gets counted, show the same small input under each option and mark the groups, winners, or totals that differ. A side-by-side table in `visual.html` is enough.
 

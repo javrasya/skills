@@ -17,6 +17,7 @@
   --rec-bg: #e9effc;
   --aside: #8a5a00;      /* a fourth meaning when a page needs one (a namespace, an owner, a risk); else drop its chip */
   --aside-bg: #fbf1dc;
+  --cost: #a67c00;       /* the Cost: label under each option */
   --code-bg: #f0f2f6;
   --display: "IBM Plex Sans", system-ui, sans-serif;
   --body: "IBM Plex Sans", system-ui, sans-serif;
@@ -57,7 +58,12 @@ pre { margin: 0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; line-
 .opt { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px; border-left: 3px solid transparent; border-radius: 0 6px 6px 0; min-width: 0; }
 .opt .letter { font-family: var(--mono); font-weight: 700; color: var(--muted); min-width: 1.6ch; }
 .opt .name { font-weight: 600; }
-.opt .cost { color: var(--muted); }
+.opt .say { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.opt .detail { color: var(--muted); }
+.cost b { color: var(--cost); font-weight: 700; }
+.proof { color: var(--muted); font-size: 0.85rem; }
+.proof b { font-weight: 600; }
+.costs { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; }
 .opt.pick { border-left-color: var(--rec); }
 .opt.pick .letter, .opt.pick .name { color: var(--rec); }
 .opt[data-opt] { cursor: pointer; }
